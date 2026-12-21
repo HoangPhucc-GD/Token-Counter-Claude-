@@ -1,0 +1,7 @@
+{
+  "name": "hoangphucc-plugins",
+  "owner": { "name": "Hoangphucc-GD" },
+  "plugins": [
+    { "name": "token-counter", "source": "./", "description": "Live 5-hour and weekly limit counter for Claude Code." }
+  ]
+}
