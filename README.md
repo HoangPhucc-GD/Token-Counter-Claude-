@@ -6,7 +6,16 @@ A Claude Code plugin that shows how much of your **5-hour** and **weekly** limit
 Left: 5h ██████░░ 77% ↻ 02:13:05 | Week ███░░░░░ 41% ↻ 3d 04h 02m
 ```
 
-## Requirements
+## claude.ai in a browser
+The counter sits above the chat box. It does not work inside the Claude phone or desktop apps.
+
+- **Phone:** install Tampermonkey (Android: Firefox), then open
+  https://raw.githubusercontent.com/Hoangphucc-GD/token-counter/main/web/token-counter.user.js
+- **Chrome / Edge:** download this repository, open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and pick the `web` folder.
+
+It reads an undocumented claude.ai endpoint once a minute, so it can stop working at any time.
+
+## Claude Code requirements
 - Claude Code (terminal) and Node.js
 - A Claude Pro or Max subscription (API-key sessions have no 5-hour/weekly limits to show)
 

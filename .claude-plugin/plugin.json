@@ -1,6 +1,6 @@
 {
   "name": "token-counter",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Status line showing how much of your Claude 5-hour and weekly limits is left, with live reset countdowns.",
   "author": { "name": "Hoangphucc-GD" },
   "repository": "https://github.com/Hoangphucc-GD/token-counter"
