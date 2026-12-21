@@ -1,0 +1,50 @@
+# Put this file at: .github/workflows/update.yml
+# Upload "Token Counter Vx.y.z.zip" to the repo root: it is unzipped, tested and committed.
+name: Update Plugin
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+concurrency:
+  group: update-${{ github.ref }}
+
+jobs:
+  update:
+    name: Unzip, test, commit
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+
+      - name: Unzip, test and commit
+        shell: bash
+        run: |
+          # Only a zip added by this push is applied, so manual code edits are never overwritten.
+          zip=$(git -c core.quotePath=false show --pretty=format: --name-only --diff-filter=AMR HEAD -- ':(glob)*.zip' | sort -fV | tail -n1)
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ -n "$zip" ]; then
+            tmp=$(mktemp -d)
+            unzip -q "$zip" -d "$tmp"
+            manifest=$(find "$tmp" -path '*/.claude-plugin/plugin.json' -not -path '*/__MACOSX/*' | head -n1)
+            if [ -z "$manifest" ]; then echo "::error::No .claude-plugin/plugin.json inside $zip"; exit 1; fi
+            src=${manifest%/.claude-plugin/plugin.json}
+            # The workflow token is not allowed to push workflow files.
+            rm -rf "$src/.git" "$src/.github"
+            cp -a "$src/." .
+            rm "$zip"
+          fi
+          if [ ! -f .claude-plugin/plugin.json ]; then echo "No plugin yet: upload the zip."; exit 0; fi
+
+          # A failure here stops before the commit, so broken code is not published.
+          jq empty .claude-plugin/*.json
+          node test.js
+
+          version=$(jq -r .version .claude-plugin/plugin.json)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || { git commit -m "token-counter v$version"; git push; }
